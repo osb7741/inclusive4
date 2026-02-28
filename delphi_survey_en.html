@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Validation of Immersive Sound Construction Elements — Delphi Round 1</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@300;400;500;600;700&family=Noto+Serif:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAF8;--surface:#FFF;--border:#E2E0DC;--border-focus:#2C2C2C;
+  --text-primary:#1A1A1A;--text-secondary:#5A5A5A;--text-muted:#8A8A8A;
+  --accent:#2B7A6F;--accent-soft:#EEF7F5;
+  --blue:#2B5EA7;--blue-soft:#EEF3FA;
+  --green:#2A7D4F;--green-soft:#EDF7F1;
+  --gold:#B8860B;
+  --required:#C43A31;
+  --radius:8px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06);
+  --shadow-md:0 4px 16px rgba(0,0,0,.08);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.12);
+  --font-sans:'Noto Sans',-apple-system,sans-serif;
+  --font-serif:'Noto Serif',Georgia,serif;
+  --admin-accent:#e94560;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text-primary);line-height:1.7;-webkit-font-smoothing:antialiased}
+
+.progress-container{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(255,255,255,.9);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:12px 24px;display:flex;align-items:center;gap:16px;}
+.progress-label{font-size:13px;color:var(--text-muted);white-space:nowrap;font-weight:500;min-width:60px}
+.progress-bar{flex:1;height:6px;background:#EAEAE8;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:3px;transition:width .5s;width:0%}
+.progress-pages{font-size:13px;color:var(--text-muted);white-space:nowrap}
+
+.survey-wrapper{max-width:760px;margin:0 auto;padding:80px 24px 120px}
+
+.survey-header{text-align:center;margin-bottom:48px;padding:48px 32px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-sm);}
+.uni-badge{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--accent);background:var(--accent-soft);padding:6px 16px;border-radius:20px;margin-bottom:20px;}
+.survey-header h1{font-family:var(--font-serif);font-size:22px;font-weight:700;line-height:1.5;margin-bottom:8px}
+.survey-header .subtitle{font-family:var(--font-serif);font-size:15px;color:var(--text-secondary);margin-bottom:12px}
+.researcher-info{font-size:13px;color:var(--text-muted);line-height:1.8}
+
+.survey-page{display:none}
+.survey-page.active{display:block;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.section-card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:36px 32px;margin-bottom:20px;box-shadow:var(--shadow-sm);transition:box-shadow .2s;position:relative;}
+.section-card:hover{box-shadow:var(--shadow-md)}
+.section-title{font-family:var(--font-serif);font-size:18px;font-weight:700;margin-bottom:6px}
+.section-subtitle{font-size:13px;color:var(--text-muted);margin-bottom:24px;font-weight:500}
+
+.info-box{background:var(--blue-soft);border-left:3px solid var(--blue);padding:16px 20px;border-radius:0 var(--radius) var(--radius) 0;margin-bottom:24px;font-size:14px;line-height:1.8}
+.info-box.definition{background:#F8F7F4;border-left-color:var(--gold)}
+.info-box.green{background:var(--green-soft);border-left-color:var(--green)}
+.info-box.teal{background:var(--accent-soft);border-left-color:var(--accent)}
+.info-box strong{font-weight:600}
+
+.ref-table{width:100%;border-collapse:collapse;font-size:13px;margin:16px 0}
+.ref-table th,.ref-table td{padding:10px 12px;border:1px solid var(--border);text-align:left;vertical-align:top;line-height:1.6}
+.ref-table th{background:#F5F4F1;font-weight:600;color:var(--text-secondary);white-space:nowrap}
+
+.question-group{margin-bottom:28px}
+.question-group:last-child{margin-bottom:0}
+.question-label{font-size:14.5px;font-weight:500;margin-bottom:10px;line-height:1.6}
+.question-hint{font-size:13px;color:var(--text-muted);margin-bottom:10px;line-height:1.6}
+
+input[type="text"],input[type="number"]{width:100%;padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font-sans);font-size:14px;background:#FAFAF8;transition:border-color .2s,box-shadow .2s;}
+input:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(44,44,44,.08);background:#fff}
+input.error{border-color:var(--required)}
+textarea{width:100%;min-height:100px;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font-sans);font-size:14px;background:#FAFAF8;resize:vertical;}
+textarea:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(44,44,44,.08);background:#fff}
+
+.radio-group,.checkbox-group{display:flex;flex-wrap:wrap;gap:8px}
+.radio-group label,.checkbox-group label{display:flex;align-items:center;gap:8px;padding:10px 18px;border:1px solid var(--border);border-radius:var(--radius);font-size:14px;cursor:pointer;transition:all .15s;background:#FAFAF8;}
+.radio-group label:hover,.checkbox-group label:hover{border-color:var(--border-focus);background:#fff}
+.radio-group label:has(input:checked),.checkbox-group label:has(input:checked){border-color:var(--border-focus);background:#fff;box-shadow:var(--shadow-sm)}
+
+.likert-scale{display:flex;gap:0;margin-top:4px}
+.likert-option{flex:1;text-align:center;cursor:pointer}
+.likert-option input{display:none}
+.likert-option .likert-btn{display:block;padding:14px 4px;border:1px solid var(--border);margin-left:-1px;font-size:13px;color:var(--text-secondary);background:#FAFAF8;transition:all .15s;user-select:none;}
+.likert-option:first-child .likert-btn{border-radius:var(--radius) 0 0 var(--radius);margin-left:0}
+.likert-option:last-child .likert-btn{border-radius:0 var(--radius) var(--radius) 0}
+.likert-option:hover .likert-btn{background:#F0EFEC}
+.likert-option input:checked~.likert-btn{background:var(--text-primary);color:#fff;border-color:var(--text-primary);font-weight:600;position:relative;z-index:1}
+.likert-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:6px;padding:0 4px}
+.likert-scale.error .likert-btn{border-color:var(--required)}
+
+.item-def-block{background:#F8F7F4;border-left:3px solid var(--gold);padding:14px 18px;border-radius:0 8px 8px 0;margin-bottom:12px;font-size:14px;line-height:1.7;position:relative;}
+.item-def-block strong{color:var(--text-primary)}
+.item-def-block em{color:var(--text-secondary);font-style:italic}
+.item-def-block .item-badge{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;padding:2px 8px;border-radius:4px;margin-right:8px;vertical-align:middle;}
+.badge-mid{background:rgba(43,94,167,.12);color:var(--blue)}
+.badge-sub{background:rgba(43,122,111,.12);color:var(--accent)}
+
+.nav-buttons{display:flex;justify-content:space-between;align-items:center;margin-top:32px;padding-top:24px}
+.btn{padding:14px 32px;border:none;border-radius:var(--radius);font-family:var(--font-sans);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-prev{background:transparent;border:1px solid var(--border);color:var(--text-secondary)}
+.btn-prev:hover{border-color:var(--border-focus);color:var(--text-primary)}
+.btn-next{background:var(--text-primary);color:#fff}
+.btn-next:hover{background:#333;transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.btn-submit{background:var(--accent);color:#fff;padding:16px 48px;font-size:15px}
+.btn-submit:hover{background:#1f5c53;transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+
+.completion-page{text-align:center;padding:80px 32px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-md)}
+.completion-page .check-icon{width:72px;height:72px;background:var(--green-soft);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;font-size:36px}
+.completion-page h2{font-family:var(--font-serif);font-size:22px;margin-bottom:12px}
+.completion-page p{font-size:14px;color:var(--text-secondary);line-height:1.8}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--accent);color:#fff;padding:14px 28px;border-radius:var(--radius);font-size:14px;font-weight:500;box-shadow:var(--shadow-lg);z-index:200;transition:transform .3s ease;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.divider{height:1px;background:var(--border);margin:28px 0}
+
+.admin-bar{display:none;position:fixed;top:0;left:0;right:0;z-index:200;background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;padding:10px 24px;font-size:13px;font-weight:600;text-align:center;gap:12px;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(0,0,0,.3)}
+body.admin-mode .admin-bar{display:flex}
+body.admin-mode .progress-container{top:44px}
+body.admin-mode .survey-wrapper{padding-top:124px}
+.admin-bar button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);padding:5px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+.admin-bar button:hover{background:var(--admin-accent);border-color:var(--admin-accent)}
+.admin-bar button.primary{background:var(--admin-accent);border-color:var(--admin-accent)}
+.admin-bar .sep{width:1px;height:20px;background:rgba(255,255,255,.2)}
+#jsonImporter{display:none}
+
+@media(max-width:640px){
+  .survey-wrapper{padding:70px 12px 100px}
+  .section-card{padding:24px 18px}
+  .survey-header{padding:32px 20px}
+  .survey-header h1{font-size:18px}
+  .likert-option .likert-btn{padding:12px 2px;font-size:12px}
+  .radio-group{flex-direction:column}
+  .btn{padding:12px 24px;font-size:13px}
+}
+</style>
+</head>
+<body>
+
+<div class="admin-bar">🔧 Edit Mode — Click text to edit <span class="sep"></span>
+  <button class="primary" onclick="exportJSON()">💾 Save</button>
+  <button onclick="importJSON()">📂 Load</button>
+  <button onclick="location.href=location.pathname">✕ Exit</button>
+</div>
+<input type="file" id="jsonImporter" accept=".json" onchange="handleImport(event)">
+
+<div class="progress-container">
+  <span class="progress-label" id="progressLabel">0%</span>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="progress-pages" id="progressPages">1 / 7</span>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="survey-wrapper">
+  <div class="survey-header">
+    <div class="uni-badge">Hongik University · Dept. of AI & Immersive Media · Doctoral Research</div>
+    <h1>Validation of Immersive Sound Construction Elements<br>for Inclusive Design-Based XR Content</h1>
+    <div class="subtitle">— Focusing on the Think-Aloud Protocol —</div>
+    <div class="subtitle" style="font-size:14px;color:var(--text-primary);font-weight:500;">Delphi Round 1 — Expert Validity Survey</div>
+    <div style="height:16px;"></div>
+    <div class="researcher-info">
+      Researcher: Oh So-Baek, Doctoral Candidate, Dept. of AI & Immersive Media, Hongik University<br>
+      Email: osb7741@gmail.com &nbsp;|&nbsp; Tel: +82-10-3116-0182
+    </div>
+    <div style="margin-top:20px;">
+      <a href="research_overview_en.pdf" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:8px;color:var(--accent);font-size:14px;font-weight:600;text-decoration:none;transition:all .2s;">
+        📄 View Research Description & Overview
+      </a>
+    </div>
+  </div>
+
+  <!-- PAGE 0: Introduction & Consent -->
+  <div class="survey-page active" data-page="0">
+    <div class="section-card">
+      <div class="section-title">Research Overview & Informed Consent</div>
+      <div class="info-box" style="line-height:2;">
+        Dear Expert Panel Member,<br><br>
+        Thank you for taking the time to participate in this validation study. This survey is a Delphi investigation aimed at <strong>validating a universal construction model</strong> for immersive sound in XR content for visually impaired users — specifically, how immersive sound can effectively replace visual information and provide inclusive experiences.<br><br>
+        This research is grounded in <strong>WCAG 2.2's four core principles</strong> (Perceivable, Operable, Understandable, Robust), structuring the roles that immersive sound must fulfill in XR environments, and deriving key system construction elements based on HCI theory and acoustic engineering.<br><br>
+        For each construction element presented, please evaluate from the following two perspectives:<br>
+        <strong>(1) Conceptual Validity:</strong> Is the proposed term and definition academically appropriate?<br>
+        <strong>(2) Content Appropriateness:</strong> Is this element practically applicable and effective as a construction principle for VR/AR content for visually impaired users?<br><br>
+        <span style="color:var(--accent);font-size:13px;">※ Note: From Round 2 onward, Content Validity Ratio (CVR) scores will be displayed next to each item. Items rated 0.42 or below may be considered for removal.</span>
+      </div>
+      <div class="info-box green">
+        Your responses will be kept strictly confidential and used solely for research purposes, in accordance with applicable privacy laws. This study has been approved by the Institutional Review Board (IRB) of Hongik University Industry-Academic Cooperation Foundation. All collected data will be securely destroyed three years after the study's completion.<br><br>
+        Your candid professional opinion is greatly valued and will contribute meaningfully to this research.
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);text-align:right;margin-bottom:24px;">Date: _____ / _____ / 2026</p>
+      <div class="divider"></div>
+      <div class="question-group">
+        <div class="question-label">Informed Consent</div>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="consent" value="agree"><span>I have read and understood the above research description and voluntarily agree to participate in this study.</span></label>
+        </div>
+      </div>
+      <div class="question-group">
+        <div class="question-label">Participant Name</div>
+        <div class="question-hint">Used for panel management only and will not appear in published research results.</div>
+        <input type="text" name="name" placeholder="Enter your full name">
+      </div>
+    </div>
+    <div class="nav-buttons"><div></div><button class="btn btn-next" onclick="nextPage()">Next →</button></div>
+  </div>
+
+  <!-- PAGE 1: Demographics -->
+  <div class="survey-page" data-page="1">
+    <div class="section-card">
+      <div class="section-title">Expert Background Information</div>
+      <div class="section-subtitle">※ The following information is required for research data analysis. All responses are strictly confidential and used for research purposes only.</div>
+      <div class="question-group">
+        <div class="question-label">1. Gender</div>
+        <div class="radio-group">
+          <label><input type="radio" name="gender" value="Male"><span>Male</span></label>
+          <label><input type="radio" name="gender" value="Female"><span>Female</span></label>
+          <label><input type="radio" name="gender" value="Prefer not to say"><span>Prefer not to say</span></label>
+        </div>
+      </div>
+      <div class="question-group">
+        <div class="question-label">2. Age</div>
+        <div class="question-hint">Please enter your age in years.</div>
+        <input type="number" name="age" placeholder="e.g. 38" min="20" max="80" style="max-width:200px;">
+      </div>
+      <div class="question-group">
+        <div class="question-label">3. Highest Degree Attained</div>
+        <div class="radio-group">
+          <label><input type="radio" name="education" value="PhD (Completed)"><span>PhD (Completed)</span></label>
+          <label><input type="radio" name="education" value="PhD (Candidate)"><span>PhD (Candidate)</span></label>
+          <label><input type="radio" name="education" value="Master's (Completed)"><span>Master's (Completed)</span></label>
+          <label><input type="radio" name="education" value="Master's (Candidate)"><span>Master's (Candidate)</span></label>
+          <label><input type="radio" name="education" value="Bachelor's"><span>Bachelor's</span></label>
+        </div>
+      </div>
+      <div class="question-group">
+        <div class="question-label">4. Affiliation / Institution</div>
+        <input type="text" name="org" placeholder="Enter your institution or organization">
+      </div>
+      <div class="question-group">
+        <div class="question-label">4-1. Position / Title</div>
+        <input type="text" name="position" placeholder="Enter your current position or title">
+      </div>
+      <div class="question-group">
+        <div class="question-label">5. Area of Expertise</div>
+        <div class="radio-group">
+          <label><input type="radio" name="field" value="XR Content (VR/AR)"><span>XR Content (VR/AR)</span></label>
+          <label><input type="radio" name="field" value="Spatial Audio / Sound Design"><span>Spatial Audio / Sound Design</span></label>
+          <label><input type="radio" name="field" value="Accessibility & Inclusive Design"><span>Accessibility & Inclusive Design</span></label>
+        </div>
+      </div>
+      <div class="question-group">
+        <div class="question-label">6. Years of Professional Experience</div>
+        <div class="question-hint">Total years including practice, research, and teaching in VR/AR, spatial audio, accessibility, or HCI</div>
+        <input type="number" name="career_years" placeholder="e.g. 10" min="0" max="60" style="max-width:200px;">
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-prev" onclick="prevPage()">← Previous</button>
+      <button class="btn btn-next" onclick="nextPage()">Next →</button>
+    </div>
+  </div>
+
+  <!-- PAGE 2: Framework Overview -->
+  <div class="survey-page" data-page="2">
+    <div class="section-card" id="instructionsCard"></div>
+    <div class="nav-buttons">
+      <button class="btn btn-prev" onclick="prevPage()">← Previous</button>
+      <button class="btn btn-next" onclick="nextPage()">Begin Section A →</button>
+    </div>
+  </div>
+
+  <div id="part-pages-container"></div>
+  <div id="sectionB-container"></div>
+  <div id="completion-container"></div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════
+const LIKERT_LABELS = ['Strongly Disagree','Disagree','Neutral','Agree','Strongly Agree'];
+
+let parts = [
+  {
+    id:'A-1', num:1,
+    wcag:'Perceivable', wcag_ko:'Perceivable',
+    wcag_def:'The principle of whether sound successfully conveys visual information in environments where visual input is absent.',
+    items:[
+      {id:'1.1', type:'mid',
+       label:'Auditory Spatial Mapping',
+       def:'The role of translating visual spatial structures and object information into sound.',
+       detail:'Rather than simply playing sounds, this involves converting the spatial structure and object positions perceived visually into auditory coordinates.'},
+      {id:'1.1.1', type:'sub',
+       label:'Sound Source Localization',
+       def:'Implementing azimuth and elevation of sound sources using 3D audio technologies (e.g., HRTF).',
+       detail:'Using HRTF and other 3D spatial audio technologies to render the azimuth (left/right) and elevation (up/down) of sound sources, thereby representing object positions as auditory coordinates.'},
+      {id:'1.1.2', type:'sub',
+       label:'Perception of Spatial Extent',
+       def:'Conveying the physical properties of virtual space through reverberation and acoustic texture.',
+       detail:'Communicating the physical size and enclosure of a virtual space through reverberation (reverb) and acoustic texture.'},
+      {id:'1.1.3', type:'sub',
+       label:'Distance Perception',
+       def:'An element that aurally reproduces the sense of distance to virtual objects by controlling intensity attenuation, air absorption, and the direct-to-reverberant ratio of sound sources.',
+       detail:'Reproducing the sense of distance to virtual objects by controlling sound source intensity attenuation (Intensity Attenuation), air absorption (Air Absorption), and the direct-to-reverberant ratio (Direct-to-Reverberant Ratio).'},
+      {id:'1.2', type:'mid',
+       label:'Non-verbal Information Substitution (Modality Conversion)',
+       def:'The role of encoding abstract and state information into sound for transmission.',
+       detail:'Converting state changes and abstract information in the virtual environment — which are difficult to express in text or speech — into auditory symbols.'},
+      {id:'1.2.1', type:'sub',
+       label:'Auditory Icon & Earcon',
+       def:'Conveying visual state changes and system information auditorily using real-world sound imitations (auditory icons) and abstract rhythmic/pitch-based patterns (earcons).',
+       detail:'Conveying visual state changes and system information auditorily using real-world sound imitations (auditory icons) and abstract rhythmic/pitch-based patterns (earcons).'},
+      {id:'1.2.2', type:'sub',
+       label:'Multisensory Integration',
+       def:'An element that improves perceptual accuracy and information reliability through spatiotemporal alignment of auditory and haptic feedback.',
+       detail:'An element that improves perceptual accuracy and information reliability through spatiotemporal alignment of auditory and haptic feedback.'},
+    ]
+  },
+  {
+    id:'A-2', num:2,
+    wcag:'Operable', wcag_ko:'Operable',
+    wcag_def:'The principle of supporting users in autonomously navigating space and controlling interactions.',
+    items:[
+      {id:'2.1', type:'mid',
+       label:'Spatial Navigation & Orientation Assistance (Navigation)',
+       def:'The role of supporting independent wayfinding without visual guidance.',
+       detail:'Enabling users to find destinations and safely perceive their own position using only sound, without visual landmarks or maps.'},
+      {id:'2.1.1', type:'sub',
+       label:'Auditory Guidance Beacon',
+       def:'Continuously emitted sound signals from a destination to guide uninterrupted navigation.',
+       detail:'A system in which specific sound signals continuously broadcast from a target destination, allowing users to navigate autonomously by following the direction of the sound.'},
+      {id:'2.1.2', type:'sub',
+       label:'Proximity & Collision Warning',
+       def:'Providing immediate auditory or haptic alerts when approaching movement boundaries or virtual obstacles.',
+       detail:'Delivering immediate warning sounds or vibrations when users approach the limits of navigable zones or virtual obstacles.'},
+      {id:'2.2', type:'mid',
+       label:'Intuitiveness of Interaction Feedback (Interaction)',
+       def:'Providing a sense of system control through immediate responses to user actions.',
+       detail:'Forming a sense of connection with the virtual world by having the system respond immediately to user actions (gestures, clicks, etc.).'},
+      {id:'2.2.1', type:'sub',
+       label:'Action-Contingent Feedback',
+       def:'Audio/haptic implementation that responds immediately to user operations (touch, gesture, etc.).',
+       detail:'An active response system in which sound changes proportionally or vibration occurs the moment a user reaches out or attempts an action.'},
+      {id:'2.2.2', type:'sub',
+       label:'Feedback on Action Outcome',
+       def:'Conveying success, failure, and pending states through clearly differentiated sound textures.',
+       detail:'Communicating the success, failure, or in-progress status of an interaction using clearly differentiated sound textures.'},
+      {id:'2.3', type:'mid',
+       label:'User Audio Controllability (User Audio Control)',
+       def:'The role of designing the acoustic environment so that users can actively control it, ensuring autonomous interaction and individualized listening experiences.',
+       detail:'Designing the acoustic environment so that users can actively control it, thereby ensuring autonomous interaction and individualized listening experiences.'},
+      {id:'2.3.1', type:'sub',
+       label:'Audio Parameter Control',
+       def:'An element that supports users in optimizing their listening environment by allowing real-time adjustment of key audio output parameters such as volume, timbre, and playback speed.',
+       detail:'Supporting users in optimizing their personal listening environment by enabling real-time control of key audio output parameters including volume, timbre, and playback speed.'},
+      {id:'2.3.2', type:'sub',
+       label:'Selective Sound Activation',
+       def:'An element that guarantees listening autonomy by designing audio channels — such as narration, sound effects, and background music — to be individually toggled ON/OFF by the user.',
+       detail:'Guaranteeing listening autonomy by designing audio channels such as narration, sound effects, and background music to be individually toggled ON/OFF by the user.'},
+    ]
+  },
+  {
+    id:'A-3', num:3,
+    wcag:'Understandable', wcag_ko:'Understandable',
+    wcag_def:'The principle of preventing cognitive overload and improving the predictability of content use.',
+    items:[
+      {id:'3.1', type:'mid',
+       label:'Cognitive Load Optimization & Structuring (Cognitive Load)',
+       def:'Managing auditory information fatigue and reducing the learning curve.',
+       detail:'Since visually impaired users rely entirely on hearing, information can easily be missed when too many sounds occur simultaneously. This element technically manages that challenge.'},
+      {id:'3.1.1', type:'sub',
+       label:'Auditory Hierarchy',
+       def:'An element that selects and structures auditory signals according to information importance in multi-sound environments, reducing cognitive load and auditory processing burden.',
+       detail:'An element that selects and structures auditory signals according to information importance in multi-sound output environments, reducing the user\'s cognitive load and auditory processing burden.'},
+      {id:'3.1.2', type:'sub',
+       label:'Auditory Metaphor Consistency',
+       def:'Applying consistent sound grammar to identical functions throughout the virtual environment to strengthen predictability.',
+       detail:'Applying a consistent sound grammar to the same functions (e.g., cancel, select, move) throughout the virtual environment.'},
+      {id:'3.1.3', type:'sub',
+       label:'Auditory Stream Segregation',
+       def:'An element that structurally designs audio signals so that users can clearly isolate and perceive target sound sources in environments where background sounds, effects, and narration are output simultaneously.',
+       detail:'Structurally designing audio signals so that users can clearly isolate and perceive target sound sources in environments where background music, sound effects, and narration are output simultaneously.'},
+      {id:'3.2', type:'mid',
+       label:'Temporal Audio Structuring',
+       def:'The role of structuring the temporal sequence and transitions of sound according to the narrative flow of immersive content, supporting users in auditorily predicting and understanding content progression.',
+       detail:'Structuring the temporal sequence and transitions of sound according to the narrative flow of immersive content, so that users can auditorily predict and understand content progression.'},
+      {id:'3.2.1', type:'sub',
+       label:'Auditory Narrative Sequencing',
+       def:'An element that clearly structures the temporal order of sound according to scene transitions and stage progression, enabling users to auditorily perceive the narrative flow of the content.',
+       detail:'Clearly structuring the temporal order of sound according to scene transitions and stage progression, enabling users to auditorily perceive the narrative flow of the content.'},
+      {id:'3.2.2', type:'sub',
+       label:'Auditory Transition Cue',
+       def:'An element that provides clear auditory signals during scene or stage transitions, supporting users in immediately recognizing structural changes in the content.',
+       detail:'Providing clear auditory signals during scene or stage transitions so that users can immediately recognize structural changes in the content.'},
+    ]
+  },
+  {
+    id:'A-4', num:4,
+    wcag:'Robust & Inclusive', wcag_ko:'Robust & Inclusive',
+    wcag_def:'The principle of providing equivalent emotional value and ensuring user participation.',
+    items:[
+      {id:'4.1', type:'mid',
+       label:'Experiential Value & Emotional Equivalence (Equitable Exp.)',
+       def:'Providing immersion beyond information delivery, regardless of disability.',
+       detail:'Ensuring that accessibility goes beyond merely "removing inconvenience" — guaranteeing that users can equally enjoy the aesthetic value of content, regardless of disability.'},
+      {id:'4.1.1', type:'sub',
+       label:'Aesthetic Presence Design',
+       def:'High-quality emotional sound design that allows users to experience the historical atmosphere and artistry of artifacts.',
+       detail:'Sound design that transcends mere information delivery, enabling users to experience the historical atmosphere and artistry of cultural artifacts through high-quality emotional audio.'},
+      {id:'4.1.2', type:'sub',
+       label:'Iterative Refinement (Participatory Design)',
+       def:'An inclusive process in which visually impaired users directly participate during production to verify effectiveness and have their feedback immediately incorporated.',
+       detail:'An inclusive production process in which visually impaired users actually participate to verify effectiveness, with their feedback immediately reflected in the design.'},
+      {id:'4.2', type:'mid',
+       label:'Personalized Audio Accessibility',
+       def:'The role of technically guaranteeing equal accessibility by providing a customized acoustic environment that reflects the auditory diversity and individual characteristics of users.',
+       detail:'Technically guaranteeing equal accessibility by providing a customized acoustic environment that reflects the auditory diversity and individual characteristics of each user.'},
+      {id:'4.2.1', type:'sub',
+       label:'Personalized HRTF',
+       def:'An element that improves sound localization accuracy and minimizes front-back confusion by applying an HRTF optimized to the individual\'s head and pinna morphology.',
+       detail:'Improving sound localization accuracy and minimizing front-back confusion by applying an HRTF optimized to the individual\'s head and pinna (outer ear) morphology.'},
+      {id:'4.2.2', type:'sub',
+       label:'Auditory User Customization',
+       def:'An element that embraces auditory diversity by designing the system to allow individual adjustment of frequency characteristics, volume, and spatial feel according to the user\'s hearing profile and preferences.',
+       detail:'Embracing auditory diversity by designing the system to allow individual adjustment of frequency characteristics, volume, and spatial feel according to each user\'s hearing profile and personal preferences.'},
+    ]
+  },
+];
+
+const IS_ADMIN = new URLSearchParams(location.search).get('admin') === 'true';
+const REQUIRE  = false;
+
+// ═══════════════════════════════════════════
+// BUILD
+// ═══════════════════════════════════════════
+function build(){
+  buildInstructions();
+  buildPartPages();
+  buildSectionB();
+  buildCompletion();
+  if(IS_ADMIN) enableAdmin();
+  showPage(currentPage);
+}
+
+function req(){ return REQUIRE ? 'required' : ''; }
+function reqStar(){ return REQUIRE ? '<span style="color:var(--required);margin-left:2px;">*</span>' : ''; }
+
+function likert(name){
+  let h = `<div class="likert-scale" data-name="${name}">`;
+  for(let i=1;i<=5;i++)
+    h += `<label class="likert-option"><input type="radio" name="${name}" value="${i}" ${i===1?req():''}><span class="likert-btn">${i}</span></label>`;
+  h += `</div><div class="likert-labels"><span>${LIKERT_LABELS[0]}</span><span>${LIKERT_LABELS[2]}</span><span>${LIKERT_LABELS[4]}</span></div>`;
+  return h;
+}
+
+function buildInstructions(){
+  const c = document.getElementById('instructionsCard');
+  let h = `<div class="section-title">Immersive Sound Construction Model Overview</div>
+    <div class="section-subtitle">Theoretical Validity Verification of Potential Construction Elements (PCE)</div>
+    <p style="font-size:14px;margin-bottom:20px;">The theoretical framework and key terminology used in this survey are defined as follows.</p>`;
+
+  h += `<div class="info-box definition"><strong>▶ Theoretical Basis: WCAG 2.2 International Accessibility Standard</strong><br>
+    This study is grounded in W3C's WCAG 2.2 international standard, structuring the roles that immersive sound must fulfill in XR content environments according to its four core principles: Perceivable, Operable, Understandable, and Robust.</div>`;
+
+  h += `<table class="ref-table"><tr><th>Principle</th><th>Role in XR Content</th></tr>`;
+  parts.forEach(p => {
+    h += `<tr><td style="font-weight:600;">${p.wcag}</td><td>${p.wcag_def}</td></tr>`;
+  });
+  h += `</table>`;
+
+  h += `<div class="info-box definition" style="margin-top:24px;"><strong>▶ Hierarchical Structure of Construction Elements</strong><br>
+    Under each WCAG principle, elements are organized in a two-tier hierarchy: <strong>Mid-level categories (functional roles)</strong> and <strong>Sub-level categories (key system construction elements)</strong>.</div>`;
+
+  h += `<div class="divider"></div>
+    <div class="section-title" style="font-size:16px;margin-bottom:12px;">Survey Instructions</div>
+    <p style="font-size:14px;line-height:1.8;margin-bottom:16px;">The following presents the hierarchical definitions of <strong>11 construction elements</strong> across 4 domains derived from WCAG 2.2. Please evaluate each mid-level and sub-level element from the two perspectives below.</p>`;
+  h += `<div class="info-box teal">
+    <strong>(1) Conceptual Validity:</strong> Is the proposed term and definition academically appropriate?<br><br>
+    <strong>(2) Content Appropriateness:</strong> Is this construction element practically applicable and effective as a principle for real-world VR/AR content production for visually impaired users?</div>`;
+
+  h += `<div style="font-weight:600;margin-bottom:8px;font-size:14px;">Full Overview of Construction Elements (Reference)</div>
+    <div style="overflow-x:auto;"><table class="ref-table">
+    <tr><th>WCAG Principle</th><th>Mid-level</th><th>Sub-level</th></tr>`;
+  parts.forEach(p => {
+    const mids = p.items.filter(i=>i.type==='mid');
+    mids.forEach((mid, mi) => {
+      const subs = p.items.filter(i=>i.type==='sub' && i.id.startsWith(mid.id+'.'));
+      h += `<tr>
+        ${mi===0?`<td rowspan="${mids.length}" style="font-weight:600;vertical-align:middle;">${p.wcag}</td>`:''}
+        <td style="font-weight:600;">${mid.id} ${mid.label}</td>
+        <td>${subs.map(s=>`${s.id} ${s.label}`).join('<br>')}</td>
+      </tr>`;
+    });
+  });
+  h += `</table></div>`;
+  c.innerHTML = h;
+}
+
+function buildPartPages(){
+  const c = document.getElementById('part-pages-container');
+  c.innerHTML = '';
+  parts.forEach((part, pi) => {
+    const pg = pi + 3;
+    let h = `<div class="survey-page" data-page="${pg}">`;
+
+    h += `<div class="section-card">
+      <div class="section-title">Section A. Construction Element Validity Assessment</div>
+      <div class="section-subtitle">${part.id}. ${part.wcag} Domain</div>
+      <div class="info-box teal"><strong>▶ Principle Definition:</strong> ${part.wcag_def}</div>
+    </div>`;
+
+    h += `<div class="section-card">
+      <div style="font-weight:600;margin-bottom:16px;font-size:14px;">▶ Operational Definitions of Construction Elements</div>
+      <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px;">Please refer to the mid-level and sub-level definitions below.</p>`;
+    part.items.forEach(item => {
+      const badgeCls = item.type==='mid' ? 'badge-mid' : 'badge-sub';
+      const badgeLbl = item.type==='mid' ? 'Mid' : 'Sub';
+      h += `<div class="item-def-block">
+        <span class="item-badge ${badgeCls}">${badgeLbl} ${item.id}</span>
+        <strong>${item.label}</strong><br>
+        <em>Definition: "${item.detail}"</em>
+      </div>`;
+    });
+    h += `<div class="info-box" style="margin-top:20px;">Please rate each element below on ① Conceptual Validity and ② Content Appropriateness using the 5-point scale.</div>`;
+
+    part.items.forEach(item => {
+      const vName = `PCC_${item.id.replace(/\./g,'_')}_v`;
+      const aName = `PCC_${item.id.replace(/\./g,'_')}_a`;
+      const tagLbl = item.type==='mid' ? 'Mid-level' : 'Sub-level';
+      h += `<div class="divider"></div>
+        <div class="question-group">
+          <div class="question-label">${item.id}. [${tagLbl}] "${item.label}"</div>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">${item.def}</p>
+          <p style="font-size:13px;font-weight:500;margin-bottom:6px;">(1) Conceptual Validity ${reqStar()}</p>
+          ${likert(vName)}
+          <p style="font-size:13px;font-weight:500;margin:16px 0 6px;">(2) Content Appropriateness ${reqStar()}</p>
+          ${likert(aName)}
+        </div>`;
+    });
+    h += `</div>`;
+
+    h += `<div class="section-card">
+      <div class="question-group">
+        <div class="question-label">${part.id}-Q. [Open-ended] If you have suggestions for revisions, additions, deletions, or alternative definitions regarding any construction elements in the ${part.wcag} domain, please describe them here.</div>
+        <textarea name="${part.id.replace('-','')}_open" placeholder="Please share your opinion freely."></textarea>
+      </div>
+    </div>`;
+
+    h += `<div class="nav-buttons">
+      <button class="btn btn-prev" onclick="prevPage()">← Previous</button>
+      <button class="btn btn-next" onclick="nextPage()">${pi < parts.length-1 ? 'Next Domain →' : 'Section B →'}</button>
+    </div></div>`;
+
+    c.innerHTML += h;
+  });
+}
+
+function buildSectionB(){
+  const c = document.getElementById('sectionB-container');
+  const pg = parts.length + 3;
+  let h = `<div class="survey-page" data-page="${pg}">`;
+
+  h += `<div class="section-card">
+    <div class="section-title">Section B. Framework Validation & Overall Assessment</div>
+    <div class="section-subtitle">This section examines potential overlap between construction elements, identifies missing dimensions, and collects overall feedback on the research framework.</div>
+  </div>`;
+
+  h += `<div class="section-card">
+    <div class="section-title" style="font-size:16px;">B-1. Discriminant Validity of Mid-level Elements</div>
+    <div class="info-box"><strong>▶ Background</strong><br>
+    Please assess whether the 5 mid-level elements across 4 domains perform conceptually distinct and independent roles in real-world VR/AR content production for visually impaired users.</div>`;
+
+  const b1qs = [
+    {id:'B1_1', text:'"Auditory Spatial Mapping" and "Non-verbal Information Substitution" are conceptually distinguishable independent components.'},
+    {id:'B1_2', text:'"Spatial Navigation Assistance" and "Interaction Feedback" are conceptually distinguishable independent components.'},
+    {id:'B1_3', text:'"Cognitive Load Optimization" is conceptually distinguishable from the sub-level elements in the Perceivable and Operable domains.'},
+    {id:'B1_4', text:'"Experiential Value & Emotional Equivalence" is an independent component distinct from purely functional accessibility elements.'},
+  ];
+  b1qs.forEach((q,i) => {
+    h += `<div class="question-group">
+      <div class="question-label">B-1-${i+1}. ${q.text} ${reqStar()}</div>
+      ${likert(q.id)}
+    </div>`;
+  });
+  h += `<div class="question-group">
+    <div class="question-label">B-1-5. [Open-ended] Please describe your views on the discriminant validity of the above elements. If you believe any pair of elements is conceptually difficult to distinguish, please elaborate.</div>
+    <textarea name="B1_open" placeholder="Please share your opinion freely."></textarea>
+  </div></div>`;
+
+  h += `<div class="section-card">
+    <div class="section-title" style="font-size:16px;">B-2. Identification of Missing Dimensions</div>
+    <p style="font-size:14px;color:var(--text-secondary);margin-bottom:20px;">If there are important elements not included in the current 11 construction elements that you believe are essential for immersive sound design in XR content for visually impaired users, please propose them here.</p>
+    <div class="question-group">
+      <div class="question-label">Proposed Element 1</div>
+      <textarea name="B2_1" placeholder="Please describe the element name and theoretical rationale."></textarea>
+    </div>
+    <div class="question-group">
+      <div class="question-label">Proposed Element 2</div>
+      <textarea name="B2_2" placeholder="Please describe the element name and theoretical rationale."></textarea>
+    </div>
+  </div>`;
+
+  h += `<div class="section-card">
+    <div class="section-title" style="font-size:16px;">B-3. Overall Comments</div>
+    <div class="question-group">
+      <div class="question-label">B-3-1. If you have any suggestions for supplementation, revision, or reconsideration regarding the overall WCAG-based immersive sound construction framework, please describe them freely.</div>
+      <textarea name="B3_1" placeholder="Please share your opinion freely."></textarea>
+    </div>
+    <div class="question-group">
+      <div class="question-label">B-3-2. If there are additional topics you believe should be examined in Round 2, please describe them here.</div>
+      <textarea name="B3_2" placeholder="Please share your opinion freely."></textarea>
+    </div>
+  </div>`;
+
+  h += `<div class="nav-buttons">
+    <button class="btn btn-prev" onclick="prevPage()">← Previous</button>
+    <button class="btn btn-submit" onclick="submitForm()">Submit Survey</button>
+  </div></div>`;
+  c.innerHTML = h;
+}
+
+function buildCompletion(){
+  const c = document.getElementById('completion-container');
+  const pg = parts.length + 4;
+  c.innerHTML = `<div class="survey-page" data-page="${pg}">
+    <div class="completion-page">
+      <div class="check-icon">✓</div>
+      <h2>Thank you sincerely for your participation.</h2>
+      <p>Your expert insights will be invaluable in advancing<br>the development of inclusive immersive content models.</p>
+      <div style="height:24px;"></div>
+      <p style="font-size:13px;">Principal Investigator: Oh So-Baek<br>Dept. of AI & Immersive Media, Hongik University<br>
+      Email: osb7741@gmail.com &nbsp;|&nbsp; Tel: +82-10-3116-0182</p>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+let currentPage = 0;
+
+function showPage(n){
+  const t = document.querySelector(`.survey-page[data-page="${n}"]`);
+  if(!t) return;
+  document.querySelectorAll('.survey-page').forEach(p => p.classList.remove('active'));
+  t.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+  currentPage = n;
+  const total = document.querySelectorAll('.survey-page').length;
+  const pct = Math.round((n / (total-1)) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = pct + '%';
+  document.getElementById('progressPages').textContent = `${n+1} / ${total}`;
+}
+
+function validatePage(pn){
+  if(IS_ADMIN || !REQUIRE) return true;
+  return true;
+}
+
+function nextPage(){
+  if(!validatePage(currentPage)) return;
+  showPage(currentPage + 1);
+}
+function prevPage(){
+  if(currentPage > 0) showPage(currentPage - 1);
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════════
+// SUBMISSION
+// ═══════════════════════════════════════════
+function collectAllData(){
+  const d = {timestamp: new Date().toISOString()};
+  document.querySelectorAll('input[type="text"],input[type="number"]').forEach(i=>{ if(i.name) d[i.name]=i.value; });
+  document.querySelectorAll('input[type="radio"]:checked').forEach(r=>{ d[r.name]=r.value; });
+  document.querySelectorAll('input[type="checkbox"]:checked').forEach(c=>{ d[c.name]=c.value; });
+  document.querySelectorAll('textarea').forEach(t=>{ if(t.name) d[t.name]=t.value; });
+  return d;
+}
+
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwGm1h6yjqz9xbpVIyt6WJlLr5OugqiTJAVDPVFolV21Gv0Y0bv3A12q0US1HJI28kdWg/exec';
+
+async function submitForm(){
+  if(!validatePage(currentPage)) return;
+  const data = collectAllData();
+  const done = parts.length + 4;
+  const btn = document.querySelector('.btn-submit');
+  if(btn){ btn.disabled = true; btn.textContent = 'Submitting...'; }
+  try {
+    await fetch(SHEET_URL, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    showPage(done);
+  } catch(err) {
+    showToast('⚠ Network error — saving as file.');
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `delphi_r1_en_${data.name||'response'}_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showPage(done);
+  } finally {
+    if(btn){ btn.disabled = false; btn.textContent = 'Submit Survey'; }
+  }
+}
+
+// ═══════════════════════════════════════════
+// ADMIN
+// ═══════════════════════════════════════════
+function enableAdmin(){ document.body.classList.add('admin-mode'); }
+function exportJSON(){
+  const blob = new Blob([JSON.stringify({exportedAt: new Date().toISOString(), parts}, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `delphi_config_en_${new Date().toISOString().slice(0,10)}.json`; a.click();
+  URL.revokeObjectURL(url);
+  showToast('💾 Saved');
+}
+function importJSON(){ document.getElementById('jsonImporter').click(); }
+function handleImport(e){
+  const file = e.target.files[0]; if(!file) return;
+  const r = new FileReader();
+  r.onload = function(ev){
+    try{
+      const json = JSON.parse(ev.target.result);
+      if(json.parts){ parts = json.parts; }
+      document.getElementById('part-pages-container').innerHTML='';
+      document.getElementById('sectionB-container').innerHTML='';
+      document.getElementById('completion-container').innerHTML='';
+      buildInstructions(); buildPartPages(); buildSectionB(); buildCompletion();
+      if(IS_ADMIN) enableAdmin();
+      showPage(currentPage);
+      showToast('📂 Loaded');
+    }catch(err){ showToast('⚠ JSON parse error'); }
+  };
+  r.readAsText(file);
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => build());
+</script>
+</body>
+</html>

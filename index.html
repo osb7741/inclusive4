@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>인클루시브 디자인 기반 이머시브 사운드 구축요소 타당성 검증 — 델파이 1라운드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;600;700&family=Noto+Serif+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAF8;--surface:#FFF;--border:#E2E0DC;--border-focus:#2C2C2C;
+  --text-primary:#1A1A1A;--text-secondary:#5A5A5A;--text-muted:#8A8A8A;
+  --accent:#2B7A6F;--accent-soft:#EEF7F5;
+  --blue:#2B5EA7;--blue-soft:#EEF3FA;
+  --green:#2A7D4F;--green-soft:#EDF7F1;
+  --gold:#B8860B;
+  --required:#C43A31;
+  --radius:8px;
+  --shadow-sm:0 1px 3px rgba(0,0,0,.06);
+  --shadow-md:0 4px 16px rgba(0,0,0,.08);
+  --shadow-lg:0 8px 32px rgba(0,0,0,.12);
+  --font-sans:'Noto Sans KR',-apple-system,sans-serif;
+  --font-serif:'Noto Serif KR',Georgia,serif;
+  --admin-accent:#e94560;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text-primary);line-height:1.7;-webkit-font-smoothing:antialiased}
+
+/* ── PROGRESS ── */
+.progress-container{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(255,255,255,.9);backdrop-filter:blur(8px);
+  border-bottom:1px solid var(--border);
+  padding:12px 24px;display:flex;align-items:center;gap:16px;
+}
+.progress-label{font-size:13px;color:var(--text-muted);white-space:nowrap;font-weight:500;min-width:60px}
+.progress-bar{flex:1;height:6px;background:#EAEAE8;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--gold));border-radius:3px;transition:width .5s;width:0%}
+.progress-pages{font-size:13px;color:var(--text-muted);white-space:nowrap}
+
+/* ── LAYOUT ── */
+.survey-wrapper{max-width:760px;margin:0 auto;padding:80px 24px 120px}
+
+/* ── HEADER ── */
+.survey-header{
+  text-align:center;margin-bottom:48px;padding:48px 32px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;box-shadow:var(--shadow-sm);
+}
+.uni-badge{
+  display:inline-block;font-size:12px;font-weight:600;letter-spacing:.08em;
+  color:var(--accent);background:var(--accent-soft);
+  padding:6px 16px;border-radius:20px;margin-bottom:20px;
+}
+.survey-header h1{font-family:var(--font-serif);font-size:22px;font-weight:700;line-height:1.5;margin-bottom:8px}
+.survey-header .subtitle{font-family:var(--font-serif);font-size:15px;color:var(--text-secondary);margin-bottom:12px}
+.researcher-info{font-size:13px;color:var(--text-muted);line-height:1.8}
+
+/* ── PAGES ── */
+.survey-page{display:none}
+.survey-page.active{display:block;animation:fadeIn .4s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── CARDS ── */
+.section-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:12px;padding:36px 32px;margin-bottom:20px;
+  box-shadow:var(--shadow-sm);transition:box-shadow .2s;
+  position:relative;
+}
+.section-card:hover{box-shadow:var(--shadow-md)}
+.section-title{font-family:var(--font-serif);font-size:18px;font-weight:700;margin-bottom:6px}
+.section-subtitle{font-size:13px;color:var(--text-muted);margin-bottom:24px;font-weight:500}
+
+/* ── INFO BOXES ── */
+.info-box{background:var(--blue-soft);border-left:3px solid var(--blue);padding:16px 20px;border-radius:0 var(--radius) var(--radius) 0;margin-bottom:24px;font-size:14px;line-height:1.8}
+.info-box.definition{background:#F8F7F4;border-left-color:var(--gold)}
+.info-box.green{background:var(--green-soft);border-left-color:var(--green)}
+.info-box.teal{background:var(--accent-soft);border-left-color:var(--accent)}
+.info-box strong{font-weight:600}
+
+/* ── TABLE ── */
+.ref-table{width:100%;border-collapse:collapse;font-size:13px;margin:16px 0}
+.ref-table th,.ref-table td{padding:10px 12px;border:1px solid var(--border);text-align:left;vertical-align:top;line-height:1.6}
+.ref-table th{background:#F5F4F1;font-weight:600;color:var(--text-secondary);white-space:nowrap}
+
+/* ── FORM ── */
+.question-group{margin-bottom:28px}
+.question-group:last-child{margin-bottom:0}
+.question-label{font-size:14.5px;font-weight:500;margin-bottom:10px;line-height:1.6}
+.question-label .required{color:var(--required);margin-left:2px;font-weight:600}
+.question-hint{font-size:13px;color:var(--text-muted);margin-bottom:10px;line-height:1.6}
+
+input[type="text"],input[type="number"]{
+  width:100%;padding:12px 16px;border:1px solid var(--border);border-radius:var(--radius);
+  font-family:var(--font-sans);font-size:14px;background:#FAFAF8;
+  transition:border-color .2s,box-shadow .2s;
+}
+input:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(44,44,44,.08);background:#fff}
+input.error{border-color:var(--required);box-shadow:0 0 0 3px rgba(196,58,49,.1)}
+textarea{
+  width:100%;min-height:100px;padding:14px 16px;border:1px solid var(--border);
+  border-radius:var(--radius);font-family:var(--font-sans);font-size:14px;
+  background:#FAFAF8;resize:vertical;
+}
+textarea:focus{outline:none;border-color:var(--border-focus);box-shadow:0 0 0 3px rgba(44,44,44,.08);background:#fff}
+
+.radio-group,.checkbox-group{display:flex;flex-wrap:wrap;gap:8px}
+.radio-group label,.checkbox-group label{
+  display:flex;align-items:center;gap:8px;
+  padding:10px 18px;border:1px solid var(--border);
+  border-radius:var(--radius);font-size:14px;cursor:pointer;
+  transition:all .15s;background:#FAFAF8;
+}
+.radio-group label:hover,.checkbox-group label:hover{border-color:var(--border-focus);background:#fff}
+.radio-group label:has(input:checked),.checkbox-group label:has(input:checked){border-color:var(--border-focus);background:#fff;box-shadow:var(--shadow-sm)}
+
+/* ── LIKERT ── */
+.likert-scale{display:flex;gap:0;margin-top:4px}
+.likert-option{flex:1;text-align:center;cursor:pointer}
+.likert-option input{display:none}
+.likert-option .likert-btn{
+  display:block;padding:14px 4px;border:1px solid var(--border);
+  margin-left:-1px;font-size:13px;color:var(--text-secondary);
+  background:#FAFAF8;transition:all .15s;user-select:none;
+}
+.likert-option:first-child .likert-btn{border-radius:var(--radius) 0 0 var(--radius);margin-left:0}
+.likert-option:last-child .likert-btn{border-radius:0 var(--radius) var(--radius) 0}
+.likert-option:hover .likert-btn{background:#F0EFEC}
+.likert-option input:checked~.likert-btn{background:var(--text-primary);color:#fff;border-color:var(--text-primary);font-weight:600;position:relative;z-index:1}
+.likert-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:6px;padding:0 4px}
+.likert-scale.error .likert-btn{border-color:var(--required)}
+
+/* ── HIERARCHY BLOCK ── */
+.item-def-block{
+  background:#F8F7F4;border-left:3px solid var(--gold);
+  padding:14px 18px;border-radius:0 8px 8px 0;margin-bottom:12px;
+  font-size:14px;line-height:1.7;position:relative;
+}
+.item-def-block strong{color:var(--text-primary)}
+.item-def-block em{color:var(--text-secondary);font-style:italic}
+.item-def-block .item-badge{
+  display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;
+  padding:2px 8px;border-radius:4px;margin-right:8px;vertical-align:middle;
+}
+.badge-mid{background:rgba(43,94,167,.12);color:var(--blue)}
+.badge-sub{background:rgba(43,122,111,.12);color:var(--accent)}
+
+/* ── NAV ── */
+.nav-buttons{display:flex;justify-content:space-between;align-items:center;margin-top:32px;padding-top:24px}
+.btn{padding:14px 32px;border:none;border-radius:var(--radius);font-family:var(--font-sans);font-size:14px;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-prev{background:transparent;border:1px solid var(--border);color:var(--text-secondary)}
+.btn-prev:hover{border-color:var(--border-focus);color:var(--text-primary)}
+.btn-next{background:var(--text-primary);color:#fff}
+.btn-next:hover{background:#333;transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.btn-submit{background:var(--accent);color:#fff;padding:16px 48px;font-size:15px}
+.btn-submit:hover{background:#1f5c53;transform:translateY(-1px);box-shadow:var(--shadow-md)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important}
+
+/* ── COMPLETION ── */
+.completion-page{text-align:center;padding:80px 32px;background:var(--surface);border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-md)}
+.completion-page .check-icon{width:72px;height:72px;background:var(--green-soft);border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto 24px;font-size:36px}
+.completion-page h2{font-family:var(--font-serif);font-size:22px;margin-bottom:12px}
+.completion-page p{font-size:14px;color:var(--text-secondary);line-height:1.8}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:var(--accent);color:#fff;padding:14px 28px;border-radius:var(--radius);font-size:14px;font-weight:500;box-shadow:var(--shadow-lg);z-index:200;transition:transform .3s ease;white-space:nowrap}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+.divider{height:1px;background:var(--border);margin:28px 0}
+
+/* ── ADMIN BAR ── */
+.admin-bar{display:none;position:fixed;top:0;left:0;right:0;z-index:200;background:linear-gradient(135deg,#1a1a2e,#16213e);color:#fff;padding:10px 24px;font-size:13px;font-weight:600;text-align:center;gap:12px;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(0,0,0,.3)}
+body.admin-mode .admin-bar{display:flex}
+body.admin-mode .progress-container{top:44px}
+body.admin-mode .survey-wrapper{padding-top:124px}
+.admin-bar button{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25);padding:5px 14px;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;transition:all .15s}
+.admin-bar button:hover{background:var(--admin-accent);border-color:var(--admin-accent)}
+.admin-bar button.primary{background:var(--admin-accent);border-color:var(--admin-accent)}
+.admin-bar .sep{width:1px;height:20px;background:rgba(255,255,255,.2)}
+body.admin-mode [data-edit]{outline:2px dashed transparent;cursor:pointer;border-radius:4px;transition:all .15s;position:relative}
+body.admin-mode [data-edit]:hover{outline:2px dashed var(--admin-accent);background:rgba(233,69,96,.04)}
+body.admin-mode [data-edit]:focus{outline:2px solid var(--admin-accent);background:rgba(233,69,96,.08);outline-offset:2px}
+[data-edit]:focus{outline:none}
+.item-actions{display:none;position:absolute;top:8px;right:8px;gap:4px;z-index:10}
+body.admin-mode .item-actions{display:flex}
+.item-actions button{width:28px;height:28px;border-radius:6px;border:1px solid var(--border);background:var(--surface);color:var(--text-muted);font-size:13px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;padding:0}
+.item-actions button:hover{border-color:var(--admin-accent);color:var(--admin-accent);background:#FFF0EF}
+.add-item-btn{display:none;width:100%;padding:14px;border:2px dashed var(--border);border-radius:10px;background:transparent;color:var(--text-muted);font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;margin-bottom:20px}
+body.admin-mode .add-item-btn{display:block}
+.add-item-btn:hover{border-color:var(--admin-accent);color:var(--admin-accent);background:rgba(233,69,96,.03)}
+#jsonImporter{display:none}
+
+@media(max-width:640px){
+  .survey-wrapper{padding:70px 12px 100px}
+  .section-card{padding:24px 18px}
+  .survey-header{padding:32px 20px}
+  .survey-header h1{font-size:18px}
+  .likert-option .likert-btn{padding:12px 2px;font-size:12px}
+  .radio-group{flex-direction:column}
+  .btn{padding:12px 24px;font-size:13px}
+  .admin-bar{flex-wrap:wrap;padding:8px 12px;gap:6px}
+}
+</style>
+</head>
+<body>
+
+<div class="admin-bar">🔧 편집 모드 — 텍스트 클릭으로 수정 <span class="sep"></span>
+  <button class="primary" onclick="exportJSON()">💾 저장</button>
+  <button onclick="importJSON()">📂 불러오기</button>
+  <button onclick="location.href=location.pathname">✕ 종료</button>
+</div>
+<input type="file" id="jsonImporter" accept=".json" onchange="handleImport(event)">
+
+<div class="progress-container">
+  <span class="progress-label" id="progressLabel">0%</span>
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <span class="progress-pages" id="progressPages">1 / 7</span>
+</div>
+<div class="toast" id="toast"></div>
+
+<div class="survey-wrapper">
+  <div class="survey-header">
+    <div class="uni-badge">홍익대학교 AI·실감미디어콘텐츠학과 · 박사학위논문 연구</div>
+    <h1>인클루시브 디자인 기반 실감콘텐츠의<br>이머시브 사운드 구축요소 및 검증</h1>
+    <div class="subtitle">— 사고구술법을 중심으로 —</div>
+    <div class="subtitle" style="font-size:14px;color:var(--text-primary);font-weight:500;">델파이(Delphi) 1라운드 전문가 타당성 검증 설문지</div>
+    <div style="height:16px;"></div>
+    <div class="researcher-info">
+      연구자 : 홍익대학교 AI·실감미디어콘텐츠학과 오 소 백<br>
+      이메일: osb7741@gmail.com &nbsp;|&nbsp; 연락처: 010-3116-0182
+    </div>
+    <div style="margin-top:20px;">
+      <a href="research_overview.pdf" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;background:var(--accent-soft);border:1px solid var(--accent);border-radius:8px;color:var(--accent);font-size:14px;font-weight:600;text-decoration:none;transition:all .2s;">
+        📄 연구 설명서 및 연구개요 보기
+      </a>
+    </div>
+  </div>
+
+  <!-- PAGE 0: 연구 안내 및 동의 -->
+  <div class="survey-page active" data-page="0">
+    <div class="section-card">
+      <div class="section-title">연구를 위한 안내 및 동의</div>
+      <div class="info-box" style="line-height:2;">
+        안녕하십니까?<br><br>
+        바쁘신 일과 중에서도 본 연구를 위한 평정에 참여해 주심에 감사드립니다. 본 설문지는 시각장애인을 위한 실감 콘텐츠 제작 시, 이머시브 사운드가 시각 정보를 어떻게 효과적으로 치환하고 포용적 경험을 제공할 수 있는지에 대한 <strong>보편적 구축 모델의 타당성을 검증</strong>하기 위한 델파이 조사입니다.<br><br>
+        본 연구는 국제 접근성 표준인 <strong>WCAG 2.2의 4대 원칙</strong>(Perceivable, Operable, Understandable, Robust)을 기반으로, 실감 콘텐츠 환경에서 이머시브 사운드가 해결해야 할 역할을 계층적으로 구조화하고, HCI 이론 및 음향 공학을 근거로 시스템 구축 핵심 요소를 도출하였습니다.<br><br>
+        전문가분들께서는 제시된 각 구축 요소에 대해 아래 두 가지 측면에서 평가해 주십시오.<br>
+        <strong>(1) 개념 타당성:</strong> 제시된 용어와 정의가 학술적으로 적절한가?<br>
+        <strong>(2) 내용 적절성:</strong> 해당 요소가 시각장애인용 VR/AR 콘텐츠 제작 및 구현 원리로 적용되기에 실효성이 있는가?<br><br>
+        <span style="color:var(--accent);font-size:13px;">※ 참고: 2라운드부터는 각 항목 옆에 내용 타당도(CVR) 수치가 표기됩니다. '타당하다', '매우 타당하다'에 표시된 의견이 많을수록 1에 가까운 값을 가지며, 0.42 이하인 항목은 삭제가 고려됩니다.</span>
+      </div>
+      <div class="info-box green">
+        귀하의 의견은 통계법 제33조에 따라 통계 목적 이외에는 사용되지 않으며, 철저히 비밀이 보장됩니다. 본 연구는 홍익대학교 산학협력단 생명연구윤리심의위원회(IRB)의 검증을 받습니다. 수집된 정보는 연구 종료 후 3년간 보관 후 안전하게 폐기됩니다.<br><br>
+        현업에서의 경험을 바탕으로 솔직하고 소중한 의견을 공유해 주시길 부탁드립니다.
+      </div>
+      <p style="font-size:13px;color:var(--text-muted);text-align:right;margin-bottom:24px;">2026년 　월 　일</p>
+      <div class="divider"></div>
+      <div class="question-group">
+        <div class="question-label">연구 참여 동의</div>
+        <div class="checkbox-group">
+          <label><input type="checkbox" name="consent" value="agree"><span>본인은 위 연구 설명을 충분히 읽었으며, 자발적으로 본 연구에 참여하는 것에 동의합니다.</span></label>
+        </div>
+      </div>
+      <div class="question-group">
+        <div class="question-label">참여자 성명</div>
+        <div class="question-hint">패널 관리 용도로만 사용되며, 연구 결과에 노출되지 않습니다.</div>
+        <input type="text" name="name" placeholder="성명을 입력해주세요">
+      </div>
+    </div>
+    <div class="nav-buttons"><div></div><button class="btn btn-next" onclick="nextPage()">다음 →</button></div>
+  </div>
+
+  <!-- PAGE 1: 인구통계 -->
+  <div class="survey-page" data-page="1">
+    <div class="section-card">
+      <div class="section-title">전문가 인적사항</div>
+      <div class="section-subtitle">※ 다음의 내용은 본 연구의 자료분석에 필요한 정보입니다. 설문의 결과는 오직 연구 목적으로만 활용되며, 비밀이 보장됩니다.</div>
+      <div class="question-group">
+        <div class="question-label">1. 성별</div>
+        <div class="radio-group">
+          <label><input type="radio" name="gender" value="남"><span>남</span></label>
+          <label><input type="radio" name="gender" value="여"><span>여</span></label>
+        </div>
+      </div>
+      <div class="question-group">
+        <div class="question-label">2. 나이</div>
+        <div class="question-hint">만 나이를 숫자로 입력해주세요.</div>
+        <input type="number" name="age" placeholder="예: 38" min="20" max="80" style="max-width:200px;">
+      </div>
+      <div class="question-group">
+        <div class="question-label">3. 최종학력</div>
+        <div class="radio-group">
+          <label><input type="radio" name="education" value="박사졸업"><span>박사졸업</span></label>
+          <label><input type="radio" name="education" value="박사수료"><span>박사수료</span></label>
+          <label><input type="radio" name="education" value="석사졸업"><span>석사졸업</span></label>
+          <label><input type="radio" name="education" value="석사수료"><span>석사수료</span></label>
+          <label><input type="radio" name="education" value="석사과정"><span>석사과정</span></label>
+          <label><input type="radio" name="education" value="대졸(학사)"><span>대졸(학사)</span></label>
+        </div>
+      </div>
+      <div class="question-group">
+        <div class="question-label">4. 소속 기관 / 직장명</div>
+        <input type="text" name="org" placeholder="소속 기관명을 입력해주세요">
+      </div>
+      <div class="question-group">
+        <div class="question-label">4-1. 직위</div>
+        <input type="text" name="position" placeholder="직위를 입력해주세요">
+      </div>
+      <div class="question-group">
+        <div class="question-label">5. 전문 분야</div>
+        <div class="radio-group">
+          <label><input type="radio" name="field" value="실감콘텐츠(VR/AR)"><span>실감콘텐츠 (VR/AR)</span></label>
+          <label><input type="radio" name="field" value="공간 음향 및 사운드(Spatial Audio)"><span>공간 음향 및 사운드 (Spatial Audio)</span></label>
+          <label><input type="radio" name="field" value="접근성 및 인클루시브디자인(Inclusive Design)"><span>접근성 및 인클루시브디자인 (Inclusive Design)</span></label>
+        </div>
+      </div>
+      <div class="question-group">
+        <div class="question-label">6. 총 경력</div>
+        <div class="question-hint">VR/AR·음향·접근성·HCI 관련 실무, 연구, 강의 경력을 포함한 총 년수</div>
+        <input type="number" name="career_years" placeholder="예: 10" min="0" max="60" style="max-width:200px;">
+      </div>
+    </div>
+    <div class="nav-buttons">
+      <button class="btn btn-prev" onclick="prevPage()">← 이전</button>
+      <button class="btn btn-next" onclick="nextPage()">다음 →</button>
+    </div>
+  </div>
+
+  <!-- PAGE 2: 연구 개요 안내 -->
+  <div class="survey-page" data-page="2">
+    <div class="section-card" id="instructionsCard"></div>
+    <div class="nav-buttons">
+      <button class="btn btn-prev" onclick="prevPage()">← 이전</button>
+      <button class="btn btn-next" onclick="nextPage()">섹션 A 시작 →</button>
+    </div>
+  </div>
+
+  <!-- PART pages injected here -->
+  <div id="part-pages-container"></div>
+
+  <!-- Section B container -->
+  <div id="sectionB-container"></div>
+
+  <!-- Completion -->
+  <div id="completion-container"></div>
+</div>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ═══════════════════════════════════════════
+// DATA MODEL
+// ═══════════════════════════════════════════
+const LIKERT_LABELS = ['전혀 타당하지 않다','타당하지 않다','보통','타당하다','매우 타당하다'];
+
+const WCAG_PRINCIPLES = [
+  {principle:'Perceivable', ko:'인식 가능성'},
+  {principle:'Operable',    ko:'운용 가능성'},
+  {principle:'Understandable',ko:'이해 가능성'},
+  {principle:'Robust',      ko:'견고성 및 포용성'},
+];
+
+// Main data — editable in admin mode
+let parts = [
+  {
+    id:'A-1', num:1,
+    wcag:'Perceivable', wcag_ko:'인식의 용이성',
+    wcag_def:'시각 정보가 배제된 환경에서 사운드가 이를 성공적으로 인식시키는가에 대한 원칙',
+    items:[
+      {id:'1.1', type:'mid',
+       label:'청각적 공간 매핑 (Auditory Spatial Mapping)',
+       def:'시각적 공간 구조와 객체 정보를 사운드로 치환하는 역할',
+       detail:'단순히 소리를 들려주는 것이 아니라, 눈으로 보는 \'공간의 구조\'와 \'객체의 위치\'를 소리의 좌표값으로 바꾸어 주는 역할'},
+      {id:'1.1.1', type:'sub',
+       label:'음원 정위 (Sound Source Localization)',
+       def:'3D 입체 음향 기술(HRTF 등)을 활용해 음원의 방위각·고도를 구현',
+       detail:'HRTF 등 3D 입체 음향 기술을 활용해 음원의 방위각(왼쪽/오른쪽)과 고도(위/아래)를 구현하여 객체의 위치를 청각 좌표로 표현하는 것'},
+      {id:'1.1.2', type:'sub',
+       label:'공간 크기 지각 (Perception of Spatial Extent)',
+       def:'잔향(Reverb)과 음향 텍스처로 가상 공간의 물리적 성질 전달',
+       detail:'잔향(Reverb)과 음향적 텍스처를 통해 공간의 물리적 크기와 밀폐 정도를 인지시키는 것'},
+      {id:'1.1.3', type:'sub',
+       label:'거리 지각 (Distance Perception)',
+       def:'음원의 강도 감쇠, 공기 흡수, 직접음과 반사음의 비율을 조절하여 가상 객체까지의 원근감을 청각적으로 재현하는 요소',
+       detail:'음원의 강도 감쇠(Intensity Attenuation)와 공기 흡수(Air Absorption), 직접음과 반사음의 비율(Direct-to-Reverberant Ratio)을 조절하여 가상 객체까지의 원근감을 청각적으로 재현하는 요소'},
+      {id:'1.2', type:'mid',
+       label:'비음성 정보의 대체 (Modality Conversion)',
+       def:'추상적·상태 정보를 사운드로 부호화하여 전달하는 역할',
+       detail:'텍스트나 말로 설명하기 어려운 가상 환경의 \'상태 변화\'나 \'추상적 정보\'를 소리의 상징으로 바꾸어 전달하는 역할'},
+      {id:'1.2.1', type:'sub',
+       label:'청각 아이콘 및 이어콘 (Auditory Icon, Earcon)',
+       def:'현실 세계의 소리를 모방한 청각 아이콘과 리듬·피치 기반의 추상 음 패턴인 이어콘을 활용하여 시각적 상태 변화 및 시스템 정보를 청각적으로 전달하는 요소',
+       detail:'현실 세계의 소리를 모방한 청각 아이콘과 리듬·피치 기반의 추상 음 패턴인 이어콘을 활용하여 시각적 상태 변화 및 시스템 정보를 청각적으로 전달하는 요소'},
+      {id:'1.2.2', type:'sub',
+       label:'다감각 통합 (Multisensory Integration)',
+       def:'청각과 촉각 피드백의 시공간적 일치를 통해 지각 정확도와 정보 신뢰도를 향상시키는 요소',
+       detail:'청각과 촉각 피드백의 시공간적 일치를 통해 지각 정확도와 정보 신뢰도를 향상시키는 요소'},
+    ]
+  },
+  {
+    id:'A-2', num:2,
+    wcag:'Operable', wcag_ko:'운용의 용이성',
+    wcag_def:'사용자가 자율적으로 공간을 탐색하고 상호작용을 제어할 수 있도록 지원하는 원칙',
+    items:[
+      {id:'2.1', type:'mid',
+       label:'공간 네비게이션 및 정위 보조 (Navigation)',
+       def:'시각 가이드 없이 독립적인 경로 탐색을 돕는 역할',
+       detail:'시각적인 이정표나 지도가 없는 상태에서, 사운드만으로 목적지를 찾아가고 자신의 위치를 안전하게 파악하게 하는 역할'},
+      {id:'2.1.1', type:'sub',
+       label:'청각 안내 비콘 (Auditory Guidance Beacon)',
+       def:'목적지에서 지속 송출되는 사운드 신호로 단절 없는 경로 유도',
+       detail:'목적지에서 지속적으로 송출되는 특정 사운드 신호를 통해 사용자가 소리의 방향을 따라 자율 이동하게 하는 체계'},
+      {id:'2.1.2', type:'sub',
+       label:'근접 및 충돌 경보 (Proximity Warning)',
+       def:'이동 한계·가상 장애물 접근 시 즉각 경고음·진동 제공',
+       detail:'이동 가능 구역의 한계나 가상 장애물에 접근했을 때 즉각적인 경고음이나 진동을 제공하는 것'},
+      {id:'2.2', type:'mid',
+       label:'상호작용 피드백의 직관성 (Interaction)',
+       def:'사용자의 행동에 따른 즉각 반응으로 시스템 통제감 부여',
+       detail:'사용자의 행동(제스처, 클릭 등)에 대해 시스템이 즉각 반응함으로써 가상 세계와의 연결감을 형성하는 역할'},
+      {id:'2.2.1', type:'sub',
+       label:'사용자 행동 기반 피드백 (Action-contingent Feedback)',
+       def:'조작(터치·제스처 등)에 즉각 반응하는 오디오/햅틱 구현',
+       detail:'사용자가 손을 뻗거나 조작을 시도하는 순간, 그 거리에 비례하여 소리가 변하거나 진동이 발생하는 능동적 반응 체계'},
+      {id:'2.2.2', type:'sub',
+       label:'인터랙션 결과 피드백 (Feedback on Action Outcome)',
+       def:'성공·실패·대기 상태를 명확히 구분된 사운드 텍스처로 전달',
+       detail:'조작의 성공, 실패, 혹은 진행 중인 상태를 명확히 구분된 사운드 텍스처로 알리는 것'},
+      {id:'2.3', type:'mid',
+       label:'사용자 음향 제어 가능성 (User Audio Control)',
+       def:'사용자가 음향 환경을 능동적으로 제어할 수 있도록 설계하여 자율적 상호작용과 개별화된 청취 경험을 보장하는 역할',
+       detail:'사용자가 음향 환경을 능동적으로 제어할 수 있도록 설계하여 자율적 상호작용과 개별화된 청취 경험을 보장하는 역할'},
+      {id:'2.3.1', type:'sub',
+       label:'음향 파라미터 조절 (Audio Parameter Control)',
+       def:'사용자가 음량·음색·재생 속도 등 청각 출력의 핵심 파라미터를 실시간으로 조절하여 개인의 청취 환경에 최적화할 수 있도록 지원하는 요소',
+       detail:'사용자가 음량·음색·재생 속도 등 청각 출력의 핵심 파라미터를 실시간으로 조절하여 개인의 청취 환경에 최적화할 수 있도록 지원하는 요소'},
+      {id:'2.3.2', type:'sub',
+       label:'사운드 선택적 활성화 (Selective Sound Activation)',
+       def:'내레이션·효과음·배경음 등 사운드 채널을 사용자가 개별적으로 ON/OFF 선택할 수 있도록 설계하여 청취 자율성을 보장하는 요소',
+       detail:'내레이션·효과음·배경음 등 사운드 채널을 사용자가 개별적으로 ON/OFF 선택할 수 있도록 설계하여 청취 자율성을 보장하는 요소'},
+    ]
+  },
+  {
+    id:'A-3', num:3,
+    wcag:'Understandable', wcag_ko:'이해의 용이성',
+    wcag_def:'인지 과부하를 방지하고 콘텐츠 이용의 예측 가능성을 높이는 원칙',
+    items:[
+      {id:'3.1', type:'mid',
+       label:'인지 부하 최적화 및 인지 구조화 (Cognitive Load)',
+       def:'청각 정보의 피로도를 관리하고 학습 곡선을 낮춤',
+       detail:'시각장애인은 청각에 전적으로 의존하기 때문에 너무 많은 소리가 동시에 들리면 정보를 놓치기 쉬우므로 이를 기술적으로 관리하는 역할'},
+      {id:'3.1.1', type:'sub',
+       label:'청각 정보 우선순위화 (Auditory Hierarchy)',
+       def:'다중 사운드 출력 환경에서 정보의 중요도에 따라 청각 신호를 선별하고 구조화하여 사용자의 인지 부하와 청각적 처리 부담을 감소시키는 요소',
+       detail:'다중 사운드 출력 환경에서 정보의 중요도에 따라 청각 신호를 선별하고 구조화하여 사용자의 인지 부하와 청각적 처리 부담을 감소시키는 요소'},
+      {id:'3.1.2', type:'sub',
+       label:'사운드 메타포의 일관성 (Auditory Metaphor Consistency)',
+       def:'동일 기능에 동일 사운드 문법 적용 → 예측 가능성 강화',
+       detail:'가상 환경 전반에서 동일한 기능(예: 취소, 선택, 이동)에는 일관된 사운드 문법을 적용하는 것'},
+      {id:'3.1.3', type:'sub',
+       label:'청각 흐름 분리 (Auditory Stream Segregation)',
+       def:'배경음·효과음·내레이션이 동시에 출력되는 환경에서 사용자가 목표 음원을 분리하여 명확히 인지할 수 있도록 음향 신호를 구조적으로 설계하는 요소',
+       detail:'배경음·효과음·내레이션이 동시에 출력되는 환경에서 사용자가 목표 음원을 분리하여 명확히 인지할 수 있도록 음향 신호를 구조적으로 설계하는 요소'},
+      {id:'3.2', type:'mid',
+       label:'시간적 청각 구조화 (Temporal Audio Structuring)',
+       def:'실감 콘텐츠의 서사 흐름에 따라 사운드의 시간적 순서와 전환을 구조화하여 사용자가 콘텐츠 진행 상황을 청각적으로 예측하고 이해할 수 있도록 지원하는 역할',
+       detail:'실감 콘텐츠의 서사 흐름에 따라 사운드의 시간적 순서와 전환을 구조화하여 사용자가 콘텐츠 진행 상황을 청각적으로 예측하고 이해할 수 있도록 지원하는 역할'},
+      {id:'3.2.1', type:'sub',
+       label:'청각적 서사 순서화 (Auditory Narrative Sequencing)',
+       def:'콘텐츠의 장면 전환·단계 진행에 따라 사운드의 시간적 순서를 명확히 구조화하여 사용자가 서사의 흐름을 청각적으로 인지할 수 있도록 설계하는 요소',
+       detail:'콘텐츠의 장면 전환·단계 진행에 따라 사운드의 시간적 순서를 명확히 구조화하여 사용자가 서사의 흐름을 청각적으로 인지할 수 있도록 설계하는 요소'},
+      {id:'3.2.2', type:'sub',
+       label:'청각적 전환 신호 (Auditory Transition Cue)',
+       def:'장면·단계 간 전환 시 명확한 청각 신호를 제공하여 사용자가 콘텐츠의 구조적 변화를 즉각적으로 인지할 수 있도록 지원하는 요소',
+       detail:'장면·단계 간 전환 시 명확한 청각 신호를 제공하여 사용자가 콘텐츠의 구조적 변화를 즉각적으로 인지할 수 있도록 지원하는 요소'},
+    ]
+  },
+  {
+    id:'A-4', num:4,
+    wcag:'Robust & Inclusive', wcag_ko:'견고성 및 포용성',
+    wcag_def:'동등한 정서적 가치를 제공하고 사용자 참여를 보장하는 원칙',
+    items:[
+      {id:'4.1', type:'mid',
+       label:'경험의 가치 및 정서적 동등성 (Equitable Exp.)',
+       def:'정보 전달을 넘어 장애 유무와 관계없는 몰입감 제공',
+       detail:'접근성을 \'불편함 해소\' 수준에 두지 않고, 비장애인과 동일하게 콘텐츠의 미적 가치를 즐길 수 있도록 보장하는 역할'},
+      {id:'4.1.1', type:'sub',
+       label:'심미적 실재감 설계 (Aesthetic Presence Design)',
+       def:'유물의 역사적 분위기·예술성을 체감할 수 있는 고품질 감성 음향 설계',
+       detail:'단순한 정보 전달용 음향을 넘어, 유물의 역사적 분위기나 예술성을 체감할 수 있는 고품질의 감성 음향 설계'},
+      {id:'4.1.2', type:'sub',
+       label:'참여적 디자인 기반 반복 개선 (Iterative Refinement)',
+       def:'제작 공정 중 시각장애인 사용자가 직접 참여하여 피드백을 즉각 반영',
+       detail:'제작 공정 중 시각장애인 사용자가 실제 참여하여 실효성을 확인하고, 그 피드백을 즉각 반영하는 포용적 공정'},
+      {id:'4.2', type:'mid',
+       label:'개인화 음향 접근성 (Personalized Audio Accessibility)',
+       def:'사용자의 청각적 다양성과 개별 특성을 반영하여 맞춤화된 음향 환경을 제공함으로써 동등한 접근성을 기술적으로 보장하는 역할',
+       detail:'사용자의 청각적 다양성과 개별 특성을 반영하여 맞춤화된 음향 환경을 제공함으로써 동등한 접근성을 기술적으로 보장하는 역할'},
+      {id:'4.2.1', type:'sub',
+       label:'개인화 HRTF 적용 (Personalized HRTF)',
+       def:'개인의 두부·이개 형태에 최적화된 HRTF를 적용하여 음원 정위의 정확도를 향상시키고 전후 혼동(Front-Back Confusion)을 최소화하는 요소',
+       detail:'개인의 두부·이개 형태에 최적화된 HRTF를 적용하여 음원 정위의 정확도를 향상시키고 전후 혼동(Front-Back Confusion)을 최소화하는 요소'},
+      {id:'4.2.2', type:'sub',
+       label:'청각적 사용자 맞춤 설정 (Auditory User Customization)',
+       def:'사용자의 청력 특성·선호도에 따라 주파수 특성·음량·공간감 등을 개별적으로 조정할 수 있도록 설계하여 청각적 다양성을 포용하는 요소',
+       detail:'사용자의 청력 특성·선호도에 따라 주파수 특성·음량·공간감 등을 개별적으로 조정할 수 있도록 설계하여 청각적 다양성을 포용하는 요소'},
+    ]
+  },
+];
+
+const IS_ADMIN = new URLSearchParams(location.search).get('admin') === 'true';
+const REQUIRE  = false; // set true to enforce required fields
+
+// ═══════════════════════════════════════════
+// BUILD
+// ═══════════════════════════════════════════
+function build(){
+  buildInstructions();
+  buildPartPages();
+  buildSectionB();
+  buildCompletion();
+  if(IS_ADMIN) enableAdmin();
+  showPage(currentPage);
+}
+
+function req(){ return REQUIRE ? 'required' : ''; }
+function reqStar(){ return REQUIRE ? '<span class="required">*</span>' : ''; }
+
+function likert(name){
+  let h = `<div class="likert-scale" data-name="${name}">`;
+  for(let i=1;i<=5;i++)
+    h += `<label class="likert-option"><input type="radio" name="${name}" value="${i}" ${i===1?req():''}><span class="likert-btn">${i}</span></label>`;
+  h += `</div><div class="likert-labels"><span>${LIKERT_LABELS[0]}</span><span>${LIKERT_LABELS[2]}</span><span>${LIKERT_LABELS[4]}</span></div>`;
+  return h;
+}
+
+function buildInstructions(){
+  const c = document.getElementById('instructionsCard');
+  let h = `<div class="section-title">이머시브 사운드 구축 모델 개요</div>
+    <div class="section-subtitle">잠재적 구축 요소(PCE)의 이론적 타당성 검증</div>
+    <p style="font-size:14px;margin-bottom:20px;">본 설문에서 사용하는 이론적 프레임워크와 핵심 용어의 정의는 다음과 같습니다.</p>`;
+
+  // WCAG basis
+  h += `<div class="info-box definition"><strong>▶ 이론적 기반: WCAG 2.2 국제 표준 접근성 지침</strong><br>
+    본 연구는 W3C의 국제 표준 WCAG 2.2의 4대 원칙(Perceivable, Operable, Understandable, Robust)을 기반으로, 실감 콘텐츠 환경에서 이머시브 사운드가 해결해야 할 역할을 계층적으로 구조화하였습니다.</div>`;
+
+  h += `<table class="ref-table"><tr><th>원칙</th><th>한국어</th><th>실감 콘텐츠에서의 역할</th></tr>`;
+  parts.forEach(p => {
+    h += `<tr><td style="font-weight:600;">${p.wcag}</td><td>${p.wcag_ko}</td><td>${p.wcag_def}</td></tr>`;
+  });
+  h += `</table>`;
+
+  // Hierarchy
+  h += `<div class="info-box definition" style="margin-top:24px;"><strong>▶ 구축 요소의 계층 구조</strong><br>
+    각 WCAG 원칙 하에 <strong>중분류(기능적 역할)</strong>와 <strong>소분류(시스템 구축 핵심 요소)</strong>의 2단계 계층으로 구성됩니다.</div>`;
+
+  // 설문 안내
+  h += `<div class="divider"></div>
+    <div class="section-title" style="font-size:16px;margin-bottom:12px;">설문 문항 안내</div>
+    <p style="font-size:14px;line-height:1.8;margin-bottom:16px;">다음은 WCAG 2.2 기반으로 도출된 4개 영역, 총 <strong>11개 구축 요소</strong>의 계층적 정의를 제시합니다. 각 중분류 및 소분류 요소에 대해 아래 두 가지 측면에서 평가해 주십시오.</p>`;
+  h += `<div class="info-box teal">
+    <strong>(1) 개념 타당성:</strong> 제시된 용어와 정의가 학술적으로 적절한가?<br><br>
+    <strong>(2) 내용 적절성:</strong> 해당 구축 요소가 실제 시각장애인용 VR/AR 콘텐츠 제작 및 구현 원리로 적용되기에 적합하고 실효성이 있는가?</div>`;
+
+  // Overview table
+  h += `<div style="font-weight:600;margin-bottom:8px;font-size:14px;">구축 요소 전체 개요 (참조)</div>
+    <div style="overflow-x:auto;"><table class="ref-table">
+    <tr><th>WCAG 원칙</th><th>중분류</th><th>소분류</th></tr>`;
+  parts.forEach(p => {
+    const mids = p.items.filter(i=>i.type==='mid');
+    mids.forEach((mid, mi) => {
+      const subs = p.items.filter(i=>i.type==='sub' && i.id.startsWith(mid.id+'.'));
+      h += `<tr>
+        ${mi===0?`<td rowspan="${mids.length}" style="font-weight:600;vertical-align:middle;">${p.wcag_ko}<br><span style="font-size:11px;color:var(--text-muted);font-weight:400;">(${p.wcag})</span></td>`:''}
+        <td style="font-weight:600;">${mid.id} ${mid.label}</td>
+        <td>${subs.map(s=>`${s.id} ${s.label}`).join('<br>')}</td>
+      </tr>`;
+    });
+  });
+  h += `</table></div>`;
+
+  c.innerHTML = h;
+}
+
+function buildPartPages(){
+  const c = document.getElementById('part-pages-container');
+  c.innerHTML = '';
+  parts.forEach((part, pi) => {
+    const pg = pi + 3;
+    let h = `<div class="survey-page" data-page="${pg}">`;
+
+    // Header card
+    h += `<div class="section-card">
+      <div class="section-title">섹션 A. 구축 요소 타당성 평가</div>
+      <div class="section-subtitle">${part.id}. ${part.wcag_ko} (${part.wcag}) 영역</div>
+      <div class="info-box teal"><strong>▶ 원칙 정의:</strong> ${part.wcag_def}</div>
+    </div>`;
+
+    // Definition card
+    h += `<div class="section-card">
+      <div style="font-weight:600;margin-bottom:16px;font-size:14px;">▶ 구축 요소의 조작적 정의</div>
+      <p style="font-size:14px;color:var(--text-secondary);margin-bottom:16px;">아래 각 요소의 중분류·소분류 정의를 참고하십시오.</p>`;
+    part.items.forEach(item => {
+      const badgeCls = item.type==='mid' ? 'badge-mid' : 'badge-sub';
+      const badgeLbl = item.type==='mid' ? '중분류' : '소분류';
+      h += `<div class="item-def-block">
+        <span class="item-badge ${badgeCls}">${badgeLbl} ${item.id}</span>
+        <strong>${item.label}</strong><br>
+        <em>조작적 정의: "${item.detail}"</em>
+      </div>`;
+    });
+    h += `<div class="info-box" style="margin-top:20px;">아래 각 요소에 대해 ① 개념 타당성과 ② 내용 적절성을 5점 척도로 평가해 주십시오.</div>`;
+
+    // Likert ratings
+    part.items.forEach(item => {
+      const vName = `PCC_${item.id.replace(/\./g,'_')}_v`;
+      const aName = `PCC_${item.id.replace(/\./g,'_')}_a`;
+      const tagLbl = item.type==='mid' ? '중분류' : '소분류';
+      h += `<div class="divider"></div>
+        <div class="question-group">
+          <div class="question-label">${item.id}. 【${tagLbl}】 「${item.label}」</div>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px;">${item.def}</p>
+          <p style="font-size:13px;font-weight:500;margin-bottom:6px;">(1) 개념 타당성 ${reqStar()}</p>
+          ${likert(vName)}
+          <p style="font-size:13px;font-weight:500;margin:16px 0 6px;">(2) 내용 적절성 ${reqStar()}</p>
+          ${likert(aName)}
+        </div>`;
+    });
+    h += `</div>`; // close definition card
+
+    // Open-ended
+    h += `<div class="section-card">
+      <div class="question-group">
+        <div class="question-label">${part.id}-Q. [개방형] ${part.wcag_ko} 영역의 구축 요소 정의, 명칭, 타당성에 대한 수정·보완·대안적 의견이 있거나, 삭제·추가가 필요한 항목이 있다면 기술해주십시오.</div>
+        <textarea name="${part.id.replace('-','')}_open" placeholder="의견을 자유롭게 기술해주십시오."></textarea>
+      </div>
+    </div>`;
+
+    h += `<div class="nav-buttons">
+      <button class="btn btn-prev" onclick="prevPage()">← 이전</button>
+      <button class="btn btn-next" onclick="nextPage()">${pi < parts.length-1 ? '다음 영역 →' : '섹션 B →'}</button>
+    </div></div>`;
+
+    c.innerHTML += h;
+  });
+}
+
+function buildSectionB(){
+  const c = document.getElementById('sectionB-container');
+  const pg = parts.length + 3;
+  let h = `<div class="survey-page" data-page="${pg}">`;
+
+  h += `<div class="section-card">
+    <div class="section-title">섹션 B. 구인 체계 검증 및 종합 평가</div>
+    <div class="section-subtitle">구축 요소 간 중복 가능성, 누락 차원을 점검하고 연구 프레임워크 전반에 대한 종합 의견을 수집합니다.</div>
+  </div>`;
+
+  // B-1: Cross-domain distinguishability
+  h += `<div class="section-card">
+    <div class="section-title" style="font-size:16px;">B-1. 중분류 요소 간 판별 가능성 평가</div>
+    <div class="info-box"><strong>▶ 평가 배경</strong><br>
+    4개 영역의 중분류 요소(총 5개)가 실제 시각장애인 VR/AR 콘텐츠 제작 현장에서 개념적으로 구분 가능한 독립적 역할을 수행하는지 평가해 주십시오.</div>`;
+
+  const b1qs = [
+    {id:'B1_1', text:'「청각적 공간 매핑」과 「비음성 정보의 대체」는 개념적으로 구분 가능한 독립적 구성 요소이다.'},
+    {id:'B1_2', text:'「공간 내비게이션 보조」와 「상호작용 피드백」은 개념적으로 구분 가능한 독립적 구성 요소이다.'},
+    {id:'B1_3', text:'「인지 부하 최적화」는 앞선 두 영역(Perceivable·Operable)의 소분류와 개념적으로 구분 가능한 독립적 구성 요소이다.'},
+    {id:'B1_4', text:'「경험의 가치 및 정서적 동등성」은 순수 기능적 접근성 요소와 구분되는 독립적 구성 요소이다.'},
+  ];
+  b1qs.forEach((q,i) => {
+    h += `<div class="question-group">
+      <div class="question-label">B-1-${i+1}. ${q.text} ${reqStar()}</div>
+      ${likert(q.id)}
+    </div>`;
+  });
+  h += `<div class="question-group">
+    <div class="question-label">B-1-5. [개방형] 위 요소들의 판별 가능성에 대한 의견을 기술해 주십시오. 또한 개념적 구분이 어렵다고 판단되는 요소 쌍이 있다면 함께 기술해 주십시오.</div>
+    <textarea name="B1_open" placeholder="의견을 자유롭게 기술해주십시오."></textarea>
+  </div></div>`;
+
+  // B-2: Missing dimensions
+  h += `<div class="section-card">
+    <div class="section-title" style="font-size:16px;">B-2. 누락 차원 식별</div>
+    <p style="font-size:14px;color:var(--text-secondary);margin-bottom:20px;">11개 구축 요소에 포함되지 않았으나, 시각장애인용 실감 콘텐츠의 이머시브 사운드 설계에 있어 중요한 요소가 있다면 제안해주십시오.</p>
+    <div class="question-group">
+      <div class="question-label">제안 요소 1</div>
+      <textarea name="B2_1" placeholder="요소명과 이론적 근거를 함께 기술해주십시오."></textarea>
+    </div>
+    <div class="question-group">
+      <div class="question-label">제안 요소 2</div>
+      <textarea name="B2_2" placeholder="요소명과 이론적 근거를 함께 기술해주십시오."></textarea>
+    </div>
+  </div>`;
+
+  // B-3: Overall
+  h += `<div class="section-card">
+    <div class="section-title" style="font-size:16px;">B-3. 종합 의견</div>
+    <div class="question-group">
+      <div class="question-label">B-3-1. 본 연구의 WCAG 기반 이머시브 사운드 구축 프레임워크 전반에 대해 보완, 수정, 또는 재검토가 필요한 사항이 있으시면 자유롭게 기술해주십시오.</div>
+      <textarea name="B3_1" placeholder="자유롭게 기술해주십시오."></textarea>
+    </div>
+    <div class="question-group">
+      <div class="question-label">B-3-2. 2라운드 설문에서 추가적으로 검토가 필요하다고 생각하시는 사항이 있으시면 기술해주십시오.</div>
+      <textarea name="B3_2" placeholder="자유롭게 기술해주십시오."></textarea>
+    </div>
+  </div>`;
+
+  h += `<div class="nav-buttons">
+    <button class="btn btn-prev" onclick="prevPage()">← 이전</button>
+    <button class="btn btn-submit" onclick="submitForm()">설문 제출</button>
+  </div></div>`;
+  c.innerHTML = h;
+}
+
+function buildCompletion(){
+  const c = document.getElementById('completion-container');
+  const pg = parts.length + 4;
+  c.innerHTML = `<div class="survey-page" data-page="${pg}">
+    <div class="completion-page">
+      <div class="check-icon">✓</div>
+      <h2>설문에 응해주셔서 대단히 감사합니다</h2>
+      <p>귀하의 전문적 의견은 인클루시브 실감 콘텐츠 모델 개발의<br>고도화를 위해 소중히 반영하겠습니다.</p>
+      <div style="height:24px;"></div>
+      <p style="font-size:13px;">연구 책임자: 오소백 (홍익대학교 AI·실감미디어콘텐츠학과)<br>
+      이메일: osb7741@gmail.com &nbsp;|&nbsp; 연락처: 010-3116-0182</p>
+    </div>
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+let currentPage = 0;
+
+function showPage(n){
+  const t = document.querySelector(`.survey-page[data-page="${n}"]`);
+  if(!t) return; // 해당 페이지 없으면 중단
+  document.querySelectorAll('.survey-page').forEach(p => p.classList.remove('active'));
+  t.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+  currentPage = n;
+  const total = document.querySelectorAll('.survey-page').length;
+  const pct = Math.round((n / (total-1)) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = pct + '%';
+  document.getElementById('progressPages').textContent = `${n+1} / ${total}`;
+}
+
+function validatePage(pn){
+  if(IS_ADMIN || !REQUIRE) return true;
+  const page = document.querySelector(`.survey-page[data-page="${pn}"]`);
+  if(!page) return true;
+  for(let i of page.querySelectorAll('input[type="text"][required],input[type="number"][required]')){
+    if(!i.value.trim()){ i.classList.add('error'); i.focus(); showToast('필수 항목을 모두 작성해주세요.'); return false; }
+    i.classList.remove('error');
+  }
+  const rg = new Set();
+  page.querySelectorAll('input[type="radio"][required]').forEach(r => rg.add(r.name));
+  for(let name of rg){
+    if(!page.querySelector(`input[name="${name}"]:checked`)){
+      const s = page.querySelector(`.likert-scale[data-name="${name}"]`);
+      if(s) s.classList.add('error');
+      showToast('필수 항목을 모두 작성해주세요.'); return false;
+    }
+  }
+  for(let cb of page.querySelectorAll('input[type="checkbox"][required]')){
+    if(!cb.checked){ showToast('연구 참여에 동의해주셔야 합니다.'); return false; }
+  }
+  return true;
+}
+
+function nextPage(){
+  if(!validatePage(currentPage)) return;
+  showPage(currentPage + 1);
+}
+function prevPage(){
+  if(currentPage > 0) showPage(currentPage - 1);
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// ═══════════════════════════════════════════
+// SUBMISSION
+// ═══════════════════════════════════════════
+function collectAllData(){
+  const d = {timestamp: new Date().toISOString()};
+  document.querySelectorAll('input[type="text"],input[type="number"]').forEach(i=>{ if(i.name) d[i.name]=i.value; });
+  document.querySelectorAll('input[type="radio"]:checked').forEach(r=>{ d[r.name]=r.value; });
+  document.querySelectorAll('input[type="checkbox"]:checked').forEach(c=>{ d[c.name]=c.value; });
+  document.querySelectorAll('textarea').forEach(t=>{ if(t.name) d[t.name]=t.value; });
+  return d;
+}
+
+const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwGm1h6yjqz9xbpVIyt6WJlLr5OugqiTJAVDPVFolV21Gv0Y0bv3A12q0US1HJI28kdWg/exec';
+
+async function submitForm(){
+  if(!validatePage(currentPage)) return;
+  const data = collectAllData();
+  const done = parts.length + 4;
+
+  // 제출 버튼 로딩 상태
+  const btn = document.querySelector('.btn-submit');
+  if(btn){ btn.disabled = true; btn.textContent = '제출 중...'; }
+
+  try {
+    await fetch(SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(data)
+    });
+    showPage(done);
+  } catch(err) {
+    // 네트워크 오류 시 JSON 파일로 백업 다운로드
+    showToast('⚠ 네트워크 오류 — 파일로 저장합니다.');
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `delphi_r1_${data.name||'response'}_${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showPage(done);
+  } finally {
+    if(btn){ btn.disabled = false; btn.textContent = '설문 제출'; }
+  }
+}
+
+// ═══════════════════════════════════════════
+// ADMIN MODE
+// ═══════════════════════════════════════════
+function enableAdmin(){
+  document.body.classList.add('admin-mode');
+
+  // Make all text nodes in section-cards editable
+  document.querySelectorAll('.section-card .section-title, .section-card .section-subtitle, .item-def-block strong, .item-def-block em, .question-label, .info-box').forEach(el=>{
+    el.contentEditable = 'true';
+    el.dataset.edit = '1';
+  });
+}
+
+function exportJSON(){
+  // Collect any inline edits back into data (best-effort)
+  const blob = new Blob([JSON.stringify({exportedAt: new Date().toISOString(), parts}, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = `delphi_config_${new Date().toISOString().slice(0,10)}.json`; a.click();
+  URL.revokeObjectURL(url);
+  showToast('💾 저장 완료');
+}
+function importJSON(){ document.getElementById('jsonImporter').click(); }
+function handleImport(e){
+  const file = e.target.files[0]; if(!file) return;
+  const r = new FileReader();
+  r.onload = function(ev){
+    try{
+      const json = JSON.parse(ev.target.result);
+      if(json.parts){ parts = json.parts; }
+      // Rebuild
+      document.getElementById('part-pages-container').innerHTML='';
+      document.getElementById('sectionB-container').innerHTML='';
+      document.getElementById('completion-container').innerHTML='';
+      buildInstructions(); buildPartPages(); buildSectionB(); buildCompletion();
+      if(IS_ADMIN) enableAdmin();
+      showPage(currentPage);
+      showToast('📂 불러오기 완료');
+    }catch(err){ showToast('⚠ JSON 파싱 오류'); }
+  };
+  r.readAsText(file);
+}
+
+// ══════════════════════════
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => build());
+</script>
+</body>
+</html>
